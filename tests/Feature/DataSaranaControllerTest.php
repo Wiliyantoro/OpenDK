@@ -333,3 +333,55 @@ test('getData includes action buttons', function () {
         $this->assertStringContainsString('DELETE', $data[0]['aksi']);
     }
 });
+
+test('store rejects keterangan longer than 255 characters', function () {
+    $data = [
+        'desa_id' => $this->desa->desa_id,
+        'nama' => 'Puskesmas Test',
+        'jumlah' => 1,
+        'kategori' => KategoriSarana::PUSKESMAS,
+        'keterangan' => str_repeat('a', 256),
+    ];
+
+    $response = $this->post(route('data.data-sarana.store'), $data);
+
+    $response->assertSessionHasErrors(['keterangan']);
+    $this->assertDatabaseMissing('das_data_sarana', [
+        'nama' => 'Puskesmas Test',
+    ]);
+});
+
+test('update rejects keterangan longer than 255 characters', function () {
+    $data = [
+        'desa_id' => $this->desa->desa_id,
+        'nama' => 'Puskesmas Updated',
+        'jumlah' => 2,
+        'kategori' => KategoriSarana::POSYANDU,
+        'keterangan' => str_repeat('b', 300),
+    ];
+
+    $response = $this->put(route('data.data-sarana.update', $this->sarana->id), $data);
+
+    $response->assertSessionHasErrors(['keterangan']);
+    $this->assertDatabaseHas('das_data_sarana', [
+        'id' => $this->sarana->id,
+        'keterangan' => $this->sarana->fresh()->keterangan,
+    ]);
+});
+
+test('store accepts keterangan with exactly 255 characters', function () {
+    $data = [
+        'desa_id' => $this->desa->desa_id,
+        'nama' => 'Puskesmas Batas',
+        'jumlah' => 1,
+        'kategori' => KategoriSarana::PUSKESMAS,
+        'keterangan' => str_repeat('c', 255),
+    ];
+    $response = $this->post(route('data.data-sarana.store'), $data);
+
+    $response->assertRedirect(route('data.data-sarana.index'));
+    $response->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('das_data_sarana', [
+        'nama' => 'Puskesmas Batas',
+    ]);
+});

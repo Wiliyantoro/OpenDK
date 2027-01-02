@@ -57,7 +57,7 @@ class DataSaranaRequest extends FormRequest
             'nama' => 'required|string|max:255',
             'jumlah' => 'required|integer|min:0',
             'kategori' => 'required|string|max:100',
-            'keterangan' => 'required|string:max:255',
+            'keterangan' => 'required|string|max:255',
         ];
     }
 }
